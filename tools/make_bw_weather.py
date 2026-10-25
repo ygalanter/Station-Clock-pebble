@@ -109,26 +109,6 @@ def dots_mask(positions, r=2.2):
     return m
 
 
-def bolt_mask(cx, y0):
-    m = blank()
-    d = ImageDraw.Draw(m)
-    pts = [(cx + 3, y0), (cx - 6, y0 + 9), (cx - 1, y0 + 9),
-           (cx - 4, y0 + 17), (cx + 7, y0 + 6), (cx + 1, y0 + 6)]
-    d.polygon([(s(x), s(y)) for (x, y) in pts], fill=255)
-    return m
-
-
-def fog_mask(y0, n=3, step=5):
-    m = blank()
-    d = ImageDraw.Draw(m)
-    for i in range(n):
-        y = y0 + i * step
-        x0 = 12 + (3 if i % 2 else 0)
-        x1 = 52 - (3 if i % 2 else 0)
-        line(d, x0, y, x1, y, w=2.4)
-    return m
-
-
 def stars_on(canvas, positions):
     for (x, y, r) in positions:
         stamp(canvas, dots_mask([(x, y)], r))
@@ -179,12 +159,6 @@ def build(name):
     elif name == "rain03":
         stamp(c, cloud_mask(32, 14))
         stamp(c, drops_mask([14, 22, 30, 38, 46], 30, length=8, w=2.6))
-    elif name == "thunderstorms01":
-        stamp(c, cloud_mask(32, 14))
-        stamp(c, bolt_mask(32, 28))
-    elif name == "fog":
-        stamp(c, cloud_mask(32, 13))
-        stamp(c, fog_mask(31, n=3, step=5))
     elif name == "ice":
         stamp(c, cloud_mask(32, 14))
         stamp(c, drops_mask([18, 34], 30, length=6))
@@ -218,8 +192,6 @@ ICONS = {
     "cloudynight": "cloudynight",
     "rain02": "rain02",
     "rain03": "rain03",
-    "thunderstorms01": "thunderstorms01",
-    "fog": "fog",
     "ice": "ice",
     "snow": "snow",
     "unknown": "unknown",

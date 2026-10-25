@@ -28,10 +28,15 @@
       "location",
       "health"
     ],
+    "usesPermissions": [
+      "Location"
+    ],
     "messageKeys": [
       "TEMPERATURE",
-      "WEATHER_CODE",
-      "IS_DAY",
+      "WEATHER_ICON",
+      "SUN_RISE",
+      "SUN_SET",
+      "STATUS",
       "REQUEST_WEATHER",
       "HEALTH_DISPLAY_TIMEOUT",
       "TEMP_UNIT_IS_F",
@@ -242,58 +247,6 @@
           "type": "bitmap",
           "name": "IMG_W_RAIN_HEAVY",
           "file": "images/small_bw/Weather/rain03.png",
-          "targetPlatforms": [
-            "diorite",
-            "flint",
-            "aplite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "IMG_W_STORM",
-          "file": "images/Weather/thunderstorms01.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "IMG_W_STORM",
-          "file": "images/small/Weather/thunderstorms01.png",
-          "targetPlatforms": [
-            "basalt"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "IMG_W_STORM",
-          "file": "images/small_bw/Weather/thunderstorms01.png",
-          "targetPlatforms": [
-            "diorite",
-            "flint",
-            "aplite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "IMG_W_FOG",
-          "file": "images/Weather/fog.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "IMG_W_FOG",
-          "file": "images/small/Weather/fog.png",
-          "targetPlatforms": [
-            "basalt"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "IMG_W_FOG",
-          "file": "images/small_bw/Weather/fog.png",
           "targetPlatforms": [
             "diorite",
             "flint",

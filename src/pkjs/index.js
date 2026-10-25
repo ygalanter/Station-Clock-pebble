@@ -1,59 +1,45 @@
-var Clay = require('@rebble/clay');
-var clayConfig = require('./config.json');
-var clay = new Clay(clayConfig);
+// PKJS entry point: wires the watch, the Clay settings page and the Pebble
+// app's weather plugin together. Kept to ES2015: the SDK's webpack 1 parser
+// rejects newer syntax (async/await, ?., ??, object spread, **).
+const Clay = require('@rebble/clay');
+const clayConfig = require('./config.json');
+const messaging = require('./messaging');
+const settings = require('./settings');
+const weather = require('./weather');
+const sun = require('./sun');
 
-var xhrRequest = function (url, type, cb) {
-  var xhr = new XMLHttpRequest();
-  xhr.onload = function () { cb(this.responseText); };
-  xhr.onerror = function () { console.log('xhr error'); };
-  xhr.open(type, url);
-  xhr.send();
-};
+const clay = new Clay(clayConfig, null, { autoHandleEvents: false });
 
-function locationSuccess(pos) {
-  var url = 'https://api.open-meteo.com/v1/forecast?' +
-      'latitude=' + pos.coords.latitude +
-      '&longitude=' + pos.coords.longitude +
-      '&current=temperature_2m,weather_code,is_day' +
-      '&temperature_unit=celsius';
+const pluginsAvailable = () => typeof Pebble.subscribeToSource === 'function';
 
-  xhrRequest(url, 'GET', function (body) {
-    try {
-      var json = JSON.parse(body);
-      var temperature = Math.round(json.current.temperature_2m);
-      var code = json.current.weather_code;
-      var isDay = json.current.is_day;
-
-      Pebble.sendAppMessage({
-        TEMPERATURE: temperature,
-        WEATHER_CODE: code,
-        IS_DAY: isDay
-      },
-      function () { console.log('weather sent'); },
-      function (e) { console.log('send failed: ' + JSON.stringify(e)); });
-    } catch (e) {
-      console.log('parse error: ' + e);
+Pebble.addEventListener('ready', () => {
+    sun.update();
+    if (!pluginsAvailable()) {
+        console.log('Pebble.subscribeToSource missing: plugins unavailable');
+        messaging.send({ STATUS: 'Plugins required' });
+        return;
     }
-  });
-}
-
-function locationError(err) {
-  console.log('location error: ' + JSON.stringify(err));
-}
-
-function getWeather() {
-  navigator.geolocation.getCurrentPosition(
-    locationSuccess,
-    locationError,
-    { timeout: 15000, maximumAge: 60000 }
-  );
-}
-
-Pebble.addEventListener('ready', function () {
-  console.log('pkjs ready');
-  getWeather();
+    weather.subscribe();
 });
 
-Pebble.addEventListener('appmessage', function (e) {
-  if (e.payload && e.payload.REQUEST_WEATHER) getWeather();
+// The watch asks every 30 minutes; weather arrives by subscription, so this
+// only refreshes the sun times and re-sends the last reading.
+Pebble.addEventListener('appmessage', (e) => {
+    if (e.payload && e.payload.REQUEST_WEATHER) {
+        sun.update();
+        weather.send();
+    }
+});
+
+Pebble.addEventListener('showConfiguration', () => {
+    Pebble.openURL(clay.generateUrl());
+});
+
+Pebble.addEventListener('webviewclosed', (e) => {
+    if (!e || !e.response) return;
+    try {
+        settings.send(settings.saveFromClay(e.response));
+    } catch (ex) {
+        console.log(`Settings error: ${ex}`);
+    }
 });

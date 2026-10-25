@@ -6,6 +6,27 @@
 #define TAP_DEBOUNCE_SECONDS 2
 #define MAX_TRACKING_TIMEOUT_SECONDS 300
 
+// Persist keys outside the MESSAGE_KEY_* range used for settings.
+#define PERSIST_SUN_RISE 1000
+#define PERSIST_SUN_SET  1001
+
+// Sent by index from the phone (WEATHER_ICON); keep in sync with ICON in weather.js.
+typedef enum {
+    ICON_CLEAR,
+    ICON_PARTLY_CLOUDY,
+    ICON_CLOUDY,
+    ICON_RAIN,
+    ICON_RAIN_HEAVY,
+    ICON_SNOW,
+    ICON_RAIN_AND_SNOW,
+    ICON_UNKNOWN,
+    ICON_WAIT  // watch-only: nothing received yet
+} WeatherIcon;
+
+// TEMPERATURE (tenths of a degree C) with no reading; drawn as "--".
+// Must match NO_TEMP in weather.js.
+#define NO_TEMP -10000
+
 typedef enum {
     VIEW_MAIN = 0,
     VIEW_TRACKING = 1
@@ -109,6 +130,7 @@ static char s_time_buf[8];
 static char s_day_buf[8];
 static char s_date_buf[16];
 static char s_temp_buf[16];
+static char s_status_buf[32];  // phone status text, e.g. "Plugins required"
 #if defined(PBL_HEALTH)
 static char s_steps_buf[12];
 static char s_dist_buf[16];
@@ -116,9 +138,12 @@ static char s_am_buf[12];
 static char s_cals_buf[12];
 #endif
 
-static int s_temperature = -999;
-static int s_weather_code = -1;
-static int s_is_day = 1;
+static int s_temperature = NO_TEMP;  // tenths of a degree C
+static WeatherIcon s_weather_icon = ICON_WAIT;
+static bool s_is_day = true;
+// Local minutes-of-day; defaults until the phone sends real ones.
+static int s_sun_rise = 6 * 60;
+static int s_sun_set = 18 * 60;
 
 static ViewMode s_view = VIEW_MAIN;
 #if defined(PBL_HEALTH)
@@ -221,7 +246,22 @@ static void tracking_update_proc(Layer *layer, GContext *ctx) {
 // ----- Text layer update_procs -----
 
 static void time_update(Layer *l, GContext *ctx)  { draw_text_glyphs(ctx, layer_get_bounds(l), GS_TIME, s_time_buf,  ALIGN_CENTER); }
-static void temp_update(Layer *l, GContext *ctx)  { draw_text_glyphs(ctx, layer_get_bounds(l), GS_TEMP, s_temp_buf,  ALIGN_CENTER); }
+static void temp_update(Layer *l, GContext *ctx) {
+    GRect b = layer_get_bounds(l);
+    if (s_status_buf[0]) {
+        // The glyph set has no letters, so status text uses a system font.
+        GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+        GRect box = GRect(2, 0, b.size.w - 4, b.size.h);
+        GSize sz = graphics_text_layout_get_content_size(s_status_buf, font, box,
+                                                          GTextOverflowModeWordWrap, GTextAlignmentCenter);
+        box.origin.y = (b.size.h - sz.h) / 2;
+        box.size.h = sz.h;
+        graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorYellow, GColorWhite));
+        graphics_draw_text(ctx, s_status_buf, font, box, GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+        return;
+    }
+    draw_text_glyphs(ctx, b, GS_TEMP, s_temp_buf, ALIGN_CENTER);
+}
 static void day_update(Layer *l, GContext *ctx)   { draw_text_glyphs(ctx, layer_get_bounds(l), GS_DAY,  s_day_buf,   ALIGN_CENTER); }
 static void date_update(Layer *l, GContext *ctx)  { draw_text_glyphs(ctx, layer_get_bounds(l), GS_DATE, s_date_buf,  ALIGN_CENTER); }
 #if defined(PBL_HEALTH)
@@ -233,30 +273,42 @@ static void cals_update(Layer *l, GContext *ctx)  { draw_text_glyphs(ctx, layer_
 
 // ----- Weather mapping -----
 
-static uint32_t resolve_weather_resource(int code, int is_day) {
-    if (code < 0) return RESOURCE_ID_IMG_W_WAIT;
-    if (code == 0) return is_day ? RESOURCE_ID_IMG_W_CLEAR : RESOURCE_ID_IMG_W_CLEAR_NIGHT;
-    if (code == 1 || code == 2) return is_day ? RESOURCE_ID_IMG_W_PARTLY_CLOUDY
-                                              : RESOURCE_ID_IMG_W_PARTLY_CLOUDY_NIGHT;
-    if (code == 3) return is_day ? RESOURCE_ID_IMG_W_SCATTERED : RESOURCE_ID_IMG_W_CLOUDY_NIGHT;
-    if (code == 45 || code == 48) return RESOURCE_ID_IMG_W_FOG;
-    if (code >= 51 && code <= 55) return RESOURCE_ID_IMG_W_RAIN;
-    if (code == 56 || code == 57) return RESOURCE_ID_IMG_W_ICE;
-    if (code == 61 || code == 63) return RESOURCE_ID_IMG_W_RAIN;
-    if (code == 65) return RESOURCE_ID_IMG_W_RAIN_HEAVY;
-    if (code == 66 || code == 67) return RESOURCE_ID_IMG_W_ICE;
-    if (code >= 71 && code <= 77) return RESOURCE_ID_IMG_W_SNOW;
-    if (code == 80 || code == 81) return RESOURCE_ID_IMG_W_RAIN;
-    if (code == 82) return RESOURCE_ID_IMG_W_RAIN_HEAVY;
-    if (code == 85 || code == 86) return RESOURCE_ID_IMG_W_SNOW;
-    if (code >= 95 && code <= 99) return RESOURCE_ID_IMG_W_STORM;
-    return RESOURCE_ID_IMG_W_UNKNOWN;
+static uint32_t resolve_weather_resource(WeatherIcon icon, bool is_day) {
+    switch (icon) {
+        case ICON_CLEAR:         return is_day ? RESOURCE_ID_IMG_W_CLEAR : RESOURCE_ID_IMG_W_CLEAR_NIGHT;
+        case ICON_PARTLY_CLOUDY: return is_day ? RESOURCE_ID_IMG_W_PARTLY_CLOUDY
+                                               : RESOURCE_ID_IMG_W_PARTLY_CLOUDY_NIGHT;
+        case ICON_CLOUDY:        return is_day ? RESOURCE_ID_IMG_W_SCATTERED : RESOURCE_ID_IMG_W_CLOUDY_NIGHT;
+        case ICON_RAIN:          return RESOURCE_ID_IMG_W_RAIN;
+        case ICON_RAIN_HEAVY:    return RESOURCE_ID_IMG_W_RAIN_HEAVY;
+        case ICON_SNOW:          return RESOURCE_ID_IMG_W_SNOW;
+        case ICON_RAIN_AND_SNOW: return RESOURCE_ID_IMG_W_ICE;
+        case ICON_WAIT:          return RESOURCE_ID_IMG_W_WAIT;
+        default:                 return RESOURCE_ID_IMG_W_UNKNOWN;
+    }
 }
 
 static void update_weather_icon(void) {
     if (s_weather_bitmap) gbitmap_destroy(s_weather_bitmap);
-    s_weather_bitmap = gbitmap_create_with_resource(resolve_weather_resource(s_weather_code, s_is_day));
+    s_weather_bitmap = gbitmap_create_with_resource(resolve_weather_resource(s_weather_icon, s_is_day));
     bitmap_layer_set_bitmap(s_weather_icon_layer, s_weather_bitmap);
+}
+
+// ----- Day/night -----
+
+static bool sun_is_up(int minute) {
+    if (s_sun_set >= s_sun_rise) {
+        return minute >= s_sun_rise && minute < s_sun_set;
+    }
+    // Sunset past local midnight (high-latitude summer).
+    return minute >= s_sun_rise || minute < s_sun_set;
+}
+// Polar day arrives as {0, 1440} (always up), polar night as {0, 0} (never).
+
+static bool sun_is_up_now(void) {
+    time_t now = time(NULL);
+    struct tm *t = localtime(&now);
+    return t ? sun_is_up(t->tm_hour * 60 + t->tm_min) : true;
 }
 
 // ----- Battery indicator -----
@@ -452,12 +504,11 @@ static void return_to_main_display(void *ctx) {
 #endif
 
 static void refresh_temperature_display(void) {
-    if (s_temperature > -900) {
-        int shown = s_temperature;
-        if (s_use_fahrenheit) {
-            // Signed rounding to nearest integer for C->F conversion.
-            shown = ((s_temperature * 9) + (s_temperature >= 0 ? 2 : -2)) / 5 + 32;
-        }
+    if (s_temperature != NO_TEMP) {
+        // Tenths of a degree C -> whole degrees in the chosen unit, rounded to
+        // nearest (signed).
+        int tenths = s_use_fahrenheit ? (s_temperature * 9) / 5 + 320 : s_temperature;
+        int shown = (tenths + (tenths >= 0 ? 5 : -5)) / 10;
         snprintf(s_temp_buf, sizeof(s_temp_buf), "%d*%c", shown, s_use_fahrenheit ? 'F' : 'C');
     } else {
         snprintf(s_temp_buf, sizeof(s_temp_buf), "--*%c", s_use_fahrenheit ? 'F' : 'C');
@@ -493,13 +544,20 @@ static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
 #if defined(PBL_HEALTH)
     if (s_view == VIEW_TRACKING) refresh_health();
 #endif
+    bool day = sun_is_up(tick_time->tm_hour * 60 + tick_time->tm_min);
+    if (day != s_is_day) {
+        s_is_day = day;
+        update_weather_icon();
+    }
     if (tick_time->tm_min % 30 == 0) request_weather();
 }
 
 static void inbox_received(DictionaryIterator *iter, void *ctx) {
     Tuple *t_temp = dict_find(iter, MESSAGE_KEY_TEMPERATURE);
-    Tuple *t_code = dict_find(iter, MESSAGE_KEY_WEATHER_CODE);
-    Tuple *t_day  = dict_find(iter, MESSAGE_KEY_IS_DAY);
+    Tuple *t_icon = dict_find(iter, MESSAGE_KEY_WEATHER_ICON);
+    Tuple *t_rise = dict_find(iter, MESSAGE_KEY_SUN_RISE);
+    Tuple *t_set  = dict_find(iter, MESSAGE_KEY_SUN_SET);
+    Tuple *t_status = dict_find(iter, MESSAGE_KEY_STATUS);
 #if defined(PBL_HEALTH)
     Tuple *t_timeout = dict_find(iter, MESSAGE_KEY_HEALTH_DISPLAY_TIMEOUT);
 #endif
@@ -509,13 +567,26 @@ static void inbox_received(DictionaryIterator *iter, void *ctx) {
 
     bool weather_changed = false;
     if (t_temp) s_temperature = (int)t_temp->value->int32;
-    if (t_code) {
-        s_weather_code = (int)t_code->value->int32;
+    if (t_icon) {
+        int v = (int)t_icon->value->int32;
+        s_weather_icon = (v >= 0 && v <= ICON_UNKNOWN) ? (WeatherIcon)v : ICON_UNKNOWN;
         weather_changed = true;
     }
-    if (t_day) {
-        s_is_day = (int)t_day->value->int32;
-        weather_changed = true;
+    if (t_rise && t_set) {
+        s_sun_rise = (int)t_rise->value->int32;
+        s_sun_set = (int)t_set->value->int32;
+        persist_write_int(PERSIST_SUN_RISE, s_sun_rise);
+        persist_write_int(PERSIST_SUN_SET, s_sun_set);
+        bool day = sun_is_up_now();
+        if (day != s_is_day) {
+            s_is_day = day;
+            weather_changed = true;
+        }
+    }
+    if (t_status && t_status->type == TUPLE_CSTRING) {
+        strncpy(s_status_buf, t_status->value->cstring, sizeof(s_status_buf) - 1);
+        s_status_buf[sizeof(s_status_buf) - 1] = '\0';
+        layer_mark_dirty(s_temp_layer);
     }
     if (t_temp_unit) {
         s_use_fahrenheit = parse_bool_tuple(t_temp_unit, true);
@@ -793,6 +864,12 @@ static void init(void) {
     s_show_battery = persist_exists(MESSAGE_KEY_SHOW_BATTERY)
         ? persist_read_int(MESSAGE_KEY_SHOW_BATTERY) != 0
         : false;
+
+    if (persist_exists(PERSIST_SUN_RISE) && persist_exists(PERSIST_SUN_SET)) {
+        s_sun_rise = persist_read_int(PERSIST_SUN_RISE);
+        s_sun_set = persist_read_int(PERSIST_SUN_SET);
+    }
+    s_is_day = sun_is_up_now();
 
     s_window = window_create();
     window_set_background_color(s_window, GColorBlack);
