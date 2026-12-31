@@ -100,10 +100,20 @@ static void draw_text_glyphs(GContext *ctx, GRect frame, GlyphSet gs, const char
 static Window *s_window;
 static Layer *s_bg_layer;
 
-// Layout geometry, derived from the root layer bounds in window_load so the
-// face scales between emery (200x228) and the 144x168 platforms.
-static int s_row_h;   // one of three vertical bands
+// Layout geometry, derived from the root layer bounds in window_load. The
+// rectangular grid scales between emery (200x228) and the 144x168 platforms;
+// round has its own layout, designed for gabbro (260x260).
 static int s_half_w;  // half the screen width (left/right cell)
+static GRect s_time_band;  // full-width band behind the time
+#if defined(PBL_ROUND)
+// Round: the narrow caps hold one centered tile each (weather on top, weekday at
+// the bottom); temperature and date share the wide row under the time.
+static int s_split_y;      // top of the temperature | date row
+static int s_bottom_y;     // top of the weekday cap
+static int s_track_y[5];   // boundaries of the four tracking rows
+#else
+static int s_row_h;   // one of three vertical bands
+#endif
 
 static char s_time_buf[8];
 static char s_day_buf[8];
@@ -159,16 +169,17 @@ static GBitmap *s_steps_bitmap, *s_dist_bitmap, *s_am_bitmap, *s_cals_bitmap;
 
 // ----- Background bands -----
 
-static void fill_dithered_time_band(GContext *ctx, int width) {
+static void fill_dithered_time_band(GContext *ctx) {
+    GRect r = s_time_band;
     graphics_context_set_fill_color(ctx, GColorBlack);
-    graphics_fill_rect(ctx, GRect(0, 0, width, s_row_h), 0, GCornerNone);
+    graphics_fill_rect(ctx, r, 0, GCornerNone);
 
 #if defined(PBL_COLOR)
     // Pebble's neutral palette has no color between black and dark gray.
     // Use sparse dark-gray pixels over black to approximate an in-between tone.
     graphics_context_set_fill_color(ctx, GColorDarkGray);
-    for (int y = 0; y < s_row_h; y += 2) {
-        for (int x = 0; x < width; x += 2) {
+    for (int y = r.origin.y; y < r.origin.y + r.size.h; y += 2) {
+        for (int x = 0; x < r.size.w; x += 2) {
             graphics_fill_rect(ctx, GRect(x, y, 1, 1), 0, GCornerNone);
         }
     }
@@ -176,9 +187,18 @@ static void fill_dithered_time_band(GContext *ctx, int width) {
 }
 
 static void bg_update_proc(Layer *layer, GContext *ctx) {
+    fill_dithered_time_band(ctx);
+#if defined(PBL_ROUND)
     GRect b = layer_get_bounds(layer);
-    fill_dithered_time_band(ctx, b.size.w);
-#if defined(PBL_COLOR)
+    graphics_context_set_fill_color(ctx, GColorDarkGray);
+    graphics_fill_rect(ctx, GRect(0, 0, b.size.w, s_time_band.origin.y), 0, GCornerNone);
+    graphics_context_set_fill_color(ctx, GColorArmyGreen);
+    graphics_fill_rect(ctx, GRect(0, s_split_y, s_half_w, s_bottom_y - s_split_y), 0, GCornerNone);
+    graphics_context_set_fill_color(ctx, GColorDarkGreen);
+    graphics_fill_rect(ctx, GRect(s_half_w, s_split_y, b.size.w - s_half_w, s_bottom_y - s_split_y), 0, GCornerNone);
+    graphics_context_set_fill_color(ctx, GColorBulgarianRose);
+    graphics_fill_rect(ctx, GRect(0, s_bottom_y, b.size.w, b.size.h - s_bottom_y), 0, GCornerNone);
+#elif defined(PBL_COLOR)
     graphics_context_set_fill_color(ctx, GColorDarkGray);
     graphics_fill_rect(ctx, GRect(0, s_row_h, s_half_w, s_row_h), 0, GCornerNone);
     graphics_context_set_fill_color(ctx, GColorArmyGreen);
@@ -189,6 +209,7 @@ static void bg_update_proc(Layer *layer, GContext *ctx) {
     graphics_fill_rect(ctx, GRect(s_half_w, s_row_h * 2, s_half_w, s_row_h), 0, GCornerNone);
 #else
     // B&W: solid black tiles separated by clean white lines.
+    GRect b = layer_get_bounds(layer);
     graphics_context_set_fill_color(ctx, GColorBlack);
     graphics_fill_rect(ctx, GRect(0, s_row_h, b.size.w, b.size.h - s_row_h), 0, GCornerNone);
     graphics_context_set_stroke_color(ctx, GColorWhite);
@@ -201,6 +222,13 @@ static void bg_update_proc(Layer *layer, GContext *ctx) {
 #if defined(PBL_HEALTH)
 static void tracking_update_proc(Layer *layer, GContext *ctx) {
     GRect b = layer_get_bounds(layer);
+#if defined(PBL_ROUND)
+    graphics_context_set_fill_color(ctx, GColorDarkGray);
+    for (int i = 0; i < 4; i += 2) {
+        graphics_fill_rect(ctx, GRect(0, s_track_y[i], b.size.w, s_track_y[i + 1] - s_track_y[i]),
+                           0, GCornerNone);
+    }
+#else
     int rh = b.size.h / 4;
 #if defined(PBL_COLOR)
     graphics_context_set_fill_color(ctx, GColorDarkGray);
@@ -215,6 +243,7 @@ static void tracking_update_proc(Layer *layer, GContext *ctx) {
         graphics_draw_line(ctx, GPoint(0, i * rh), GPoint(b.size.w, i * rh));
     }
 #endif
+#endif  // PBL_ROUND
 }
 #endif
 
@@ -261,11 +290,10 @@ static void update_weather_icon(void) {
 
 // ----- Battery indicator -----
 
-#define BATTERY_LINE_HEIGHT 3
+#define BATTERY_LINE_HEIGHT PBL_IF_ROUND_ELSE(5, 3)
 
 static void battery_update_proc(Layer *layer, GContext *ctx) {
     GRect b = layer_get_bounds(layer);
-    int bar_w = (s_battery_level * b.size.w) / 100;
 
 #if defined(PBL_COLOR)
     GColor color;
@@ -279,7 +307,15 @@ static void battery_update_proc(Layer *layer, GContext *ctx) {
     // background), so use white -- level is still conveyed by the bar width.
     graphics_context_set_fill_color(ctx, GColorWhite);
 #endif
+#if defined(PBL_ROUND)
+    // A line along the top edge would be cut off by the bezel, so follow the
+    // rim instead: a ring that empties back toward 12 o'clock.
+    graphics_fill_radial(ctx, b, GOvalScaleModeFitCircle, BATTERY_LINE_HEIGHT,
+                         0, (TRIG_MAX_ANGLE * s_battery_level) / 100);
+#else
+    int bar_w = (s_battery_level * b.size.w) / 100;
     graphics_fill_rect(ctx, GRect(0, 0, bar_w, b.size.h), 0, GCornerNone);
+#endif
 }
 
 static void battery_handler(BatteryChargeState charge) {
@@ -644,13 +680,37 @@ static void unload_glyphs(void) {
 
 // ----- Window -----
 
+#if defined(PBL_ROUND)
+// Scale a gabbro (260x260) coordinate to the disc with bounds b.
+#define RS(n) ((n) * b.size.w / 260)
+#endif
+
 static void window_load(Window *win) {
     Layer *root = window_get_root_layer(win);
     GRect b = layer_get_bounds(root);
 
-    // Derive layout geometry so the 2x3 grid scales across platforms.
-    s_row_h  = b.size.h / 3;
     s_half_w = b.size.w / 2;
+#if defined(PBL_ROUND)
+    int time_y = RS(76);
+    s_split_y  = RS(156);
+    s_bottom_y = RS(200);
+    s_time_band = GRect(0, time_y, b.size.w, s_split_y - time_y);
+    GRect weather_frame = GRect(0, RS(10), b.size.w, RS(64));
+    // Keep the row's text clear of the bezel, which curves in toward its bottom.
+    int inset = RS(25), cell_w = s_half_w - inset - RS(2);
+    GRect temp_frame = GRect(inset, s_split_y, cell_w, s_bottom_y - s_split_y);
+    GRect date_frame = GRect(b.size.w - inset - cell_w, s_split_y, cell_w, s_bottom_y - s_split_y);
+    // Stops short of the bottom so the corners of "MON" clear the battery ring.
+    GRect day_frame  = GRect(0, s_bottom_y, b.size.w, RS(55));
+#else
+    // Derive layout geometry so the 2x3 grid scales across platforms.
+    s_row_h = b.size.h / 3;
+    s_time_band = GRect(0, 0, b.size.w, s_row_h);
+    GRect weather_frame = GRect(0, s_row_h, s_half_w, s_row_h);
+    GRect temp_frame    = GRect(s_half_w, s_row_h, s_half_w, s_row_h);
+    GRect day_frame     = GRect(0, s_row_h * 2, s_half_w, s_row_h);
+    GRect date_frame    = GRect(s_half_w, s_row_h * 2, s_half_w, s_row_h);
+#endif
 
     load_big();
     load_red();
@@ -663,25 +723,24 @@ static void window_load(Window *win) {
     layer_add_child(root, s_bg_layer);
 
     // MAIN VIEW
-    s_time_layer = layer_create(GRect(0, 0, b.size.w, s_row_h));
+    s_time_layer = layer_create(s_time_band);
     layer_set_update_proc(s_time_layer, time_update);
     layer_add_child(root, s_time_layer);
 
-    // Weather icon fills the left cell of the middle row; the BitmapLayer
-    // centers the (platform-specific sized) bitmap automatically.
-    s_weather_icon_layer = bitmap_layer_create(GRect(0, s_row_h, s_half_w, s_row_h));
+    // The BitmapLayer centers the (platform-specific sized) icon in its cell.
+    s_weather_icon_layer = bitmap_layer_create(weather_frame);
     bitmap_layer_set_compositing_mode(s_weather_icon_layer, GCompOpSet);
     layer_add_child(root, bitmap_layer_get_layer(s_weather_icon_layer));
 
-    s_temp_layer = layer_create(GRect(s_half_w, s_row_h, s_half_w, s_row_h));
+    s_temp_layer = layer_create(temp_frame);
     layer_set_update_proc(s_temp_layer, temp_update);
     layer_add_child(root, s_temp_layer);
 
-    s_day_layer = layer_create(GRect(0, s_row_h * 2, s_half_w, s_row_h));
+    s_day_layer = layer_create(day_frame);
     layer_set_update_proc(s_day_layer, day_update);
     layer_add_child(root, s_day_layer);
 
-    s_date_layer = layer_create(GRect(s_half_w, s_row_h * 2, s_half_w, s_row_h));
+    s_date_layer = layer_create(date_frame);
     layer_set_update_proc(s_date_layer, date_update);
     layer_add_child(root, s_date_layer);
 
@@ -691,11 +750,28 @@ static void window_load(Window *win) {
     layer_set_update_proc(s_tracking_layer, tracking_update_proc);
     layer_add_child(root, s_tracking_layer);
 
+    GRect rows[4];  // content box of each row: icon on the left, value on the right
+#if defined(PBL_ROUND)
+    // The outer rows are taller because their content has to sit toward the
+    // middle of the disc. All rows share one pair of columns, set by the width
+    // available to the outer ones.
+    static const int16_t bounds_y[5]  = { 0, 74, 130, 186, 260 };
+    static const int16_t content_y[4] = { 32, 83, 139, 190 };
+    for (int i = 0; i < 5; i++) s_track_y[i] = RS(bounds_y[i]);
+    for (int i = 0; i < 4; i++) rows[i] = GRect(RS(50), RS(content_y[i]), RS(160), RS(38));
+    int icon_x = 0;
+    int val_x = RS(38);
+    int val_margin = 0;
+#else
     int rh = b.size.h / 4;
+    for (int i = 0; i < 4; i++) rows[i] = GRect(0, i * rh, b.size.w, rh);
     // Layout ratios chosen so emery (w=200) reproduces the original pixel
     // positions exactly (icon at x=15, values at x=65, 8px right margin) while
     // scaling proportionally on the 144px platforms.
     int icon_x = (b.size.w * 15) / 200;
+    int val_x = (b.size.w * 65) / 200;
+    int val_margin = (b.size.w * 8) / 200;
+#endif
 
     s_steps_bitmap = gbitmap_create_with_resource(RESOURCE_ID_IMG_STEPS);
     s_dist_bitmap  = gbitmap_create_with_resource(RESOURCE_ID_IMG_DIST);
@@ -708,21 +784,20 @@ static void window_load(Window *win) {
     BitmapLayer **icon_layers[4] = { &s_steps_icon, &s_dist_icon, &s_am_icon, &s_cals_icon };
     for (int i = 0; i < 4; i++) {
         GRect ib = gbitmap_get_bounds(icon_bmps[i]);
-        GRect frame = GRect(icon_x, i * rh + (rh - ib.size.h) / 2, ib.size.w, ib.size.h);
+        GRect frame = GRect(rows[i].origin.x + icon_x,
+                            rows[i].origin.y + (rows[i].size.h - ib.size.h) / 2,
+                            ib.size.w, ib.size.h);
         *icon_layers[i] = bitmap_layer_create(frame);
         bitmap_layer_set_compositing_mode(*icon_layers[i], GCompOpSet);
         bitmap_layer_set_bitmap(*icon_layers[i], icon_bmps[i]);
         layer_add_child(root, bitmap_layer_get_layer(*icon_layers[i]));
     }
 
-    int val_x = (b.size.w * 65) / 200;
-    int val_margin = (b.size.w * 8) / 200;
-    int val_w = b.size.w - val_x - val_margin;
-
-    s_steps_layer = layer_create(GRect(val_x, 0 * rh, val_w, rh));
-    s_dist_layer  = layer_create(GRect(val_x, 1 * rh, val_w, rh));
-    s_am_layer    = layer_create(GRect(val_x, 2 * rh, val_w, rh));
-    s_cals_layer  = layer_create(GRect(val_x, 3 * rh, val_w, rh));
+    Layer **val_layers[4] = { &s_steps_layer, &s_dist_layer, &s_am_layer, &s_cals_layer };
+    for (int i = 0; i < 4; i++) {
+        *val_layers[i] = layer_create(GRect(rows[i].origin.x + val_x, rows[i].origin.y,
+                                            rows[i].size.w - val_x - val_margin, rows[i].size.h));
+    }
     layer_set_update_proc(s_steps_layer, steps_update);
     layer_set_update_proc(s_dist_layer,  dist_update);
     layer_set_update_proc(s_am_layer,    am_update);
@@ -734,7 +809,7 @@ static void window_load(Window *win) {
 #endif
 
     // Battery indicator (added last so it draws on top of all views)
-    s_battery_layer = layer_create(GRect(0, 0, b.size.w, BATTERY_LINE_HEIGHT));
+    s_battery_layer = layer_create(PBL_IF_ROUND_ELSE(b, GRect(0, 0, b.size.w, BATTERY_LINE_HEIGHT)));
     layer_set_update_proc(s_battery_layer, battery_update_proc);
     layer_set_hidden(s_battery_layer, !s_show_battery);
     layer_add_child(root, s_battery_layer);
