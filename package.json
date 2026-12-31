@@ -1,7 +1,7 @@
 {
   "name": "station-clock-pebble",
   "author": "Comfortably Numb",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "keywords": [
     "pebble-app"
   ],
@@ -19,7 +19,8 @@
       "basalt",
       "diorite",
       "flint",
-      "aplite"
+      "aplite",
+      "gabbro"
     ],
     "watchapp": {
       "watchface": true
@@ -45,7 +46,8 @@
           "name": "IMG_W_CLEAR",
           "file": "images/Weather/clear.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -71,7 +73,8 @@
           "name": "IMG_W_CLEAR_NIGHT",
           "file": "images/Weather/clearnight.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -97,7 +100,8 @@
           "name": "IMG_W_PARTLY_CLOUDY",
           "file": "images/Weather/partlycloudy.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -123,7 +127,8 @@
           "name": "IMG_W_PARTLY_CLOUDY_NIGHT",
           "file": "images/Weather/partlycloudynight.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -149,7 +154,8 @@
           "name": "IMG_W_SCATTERED",
           "file": "images/Weather/scatteredclouds.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -175,7 +181,8 @@
           "name": "IMG_W_CLOUDY_NIGHT",
           "file": "images/Weather/cloudynight.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -201,7 +208,8 @@
           "name": "IMG_W_RAIN",
           "file": "images/Weather/rain02.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -227,7 +235,8 @@
           "name": "IMG_W_RAIN_HEAVY",
           "file": "images/Weather/rain03.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -253,7 +262,8 @@
           "name": "IMG_W_STORM",
           "file": "images/Weather/thunderstorms01.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -279,7 +289,8 @@
           "name": "IMG_W_FOG",
           "file": "images/Weather/fog.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -305,7 +316,8 @@
           "name": "IMG_W_ICE",
           "file": "images/Weather/ice.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -331,7 +343,8 @@
           "name": "IMG_W_SNOW",
           "file": "images/Weather/snow.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -357,7 +370,8 @@
           "name": "IMG_W_UNKNOWN",
           "file": "images/Weather/unknown.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -383,7 +397,8 @@
           "name": "IMG_W_WAIT",
           "file": "images/Weather/wait.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -415,6 +430,14 @@
         {
           "type": "bitmap",
           "name": "IMG_STEPS",
+          "file": "images/round/Tracking/stat_steps.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_STEPS",
           "file": "images/small/Tracking/stat_steps.png",
           "targetPlatforms": [
             "basalt",
@@ -429,6 +452,14 @@
           "file": "images/Tracking/stat_dist.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_DIST",
+          "file": "images/round/Tracking/stat_dist.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -453,6 +484,14 @@
         {
           "type": "bitmap",
           "name": "IMG_AM",
+          "file": "images/round/Tracking/stat_am.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_AM",
           "file": "images/small/Tracking/stat_am.png",
           "targetPlatforms": [
             "basalt",
@@ -467,6 +506,14 @@
           "file": "images/Tracking/stat_cals.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_CALS",
+          "file": "images/round/Tracking/stat_cals.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -491,6 +538,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_BW_COLON",
+          "file": "images/round/glyphs/BW_COLON.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_COLON",
           "file": "images/small/glyphs/BW_COLON.png",
           "targetPlatforms": [
             "basalt",
@@ -505,6 +560,14 @@
           "file": "images/glyphs/BW_D0.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D0",
+          "file": "images/round/glyphs/BW_D0.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -529,6 +592,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_BW_D1",
+          "file": "images/round/glyphs/BW_D1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D1",
           "file": "images/small/glyphs/BW_D1.png",
           "targetPlatforms": [
             "basalt",
@@ -543,6 +614,14 @@
           "file": "images/glyphs/BW_D2.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D2",
+          "file": "images/round/glyphs/BW_D2.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -567,6 +646,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_BW_D3",
+          "file": "images/round/glyphs/BW_D3.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D3",
           "file": "images/small/glyphs/BW_D3.png",
           "targetPlatforms": [
             "basalt",
@@ -581,6 +668,14 @@
           "file": "images/glyphs/BW_D4.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D4",
+          "file": "images/round/glyphs/BW_D4.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -605,6 +700,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_BW_D5",
+          "file": "images/round/glyphs/BW_D5.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D5",
           "file": "images/small/glyphs/BW_D5.png",
           "targetPlatforms": [
             "basalt",
@@ -619,6 +722,14 @@
           "file": "images/glyphs/BW_D6.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D6",
+          "file": "images/round/glyphs/BW_D6.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -643,6 +754,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_BW_D7",
+          "file": "images/round/glyphs/BW_D7.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D7",
           "file": "images/small/glyphs/BW_D7.png",
           "targetPlatforms": [
             "basalt",
@@ -657,6 +776,14 @@
           "file": "images/glyphs/BW_D8.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D8",
+          "file": "images/round/glyphs/BW_D8.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -681,6 +808,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_BW_D9",
+          "file": "images/round/glyphs/BW_D9.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_BW_D9",
           "file": "images/small/glyphs/BW_D9.png",
           "targetPlatforms": [
             "basalt",
@@ -694,7 +829,8 @@
           "name": "IMG_GLYPH_MG_D0",
           "file": "images/glyphs/MG_D0.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -720,7 +856,8 @@
           "name": "IMG_GLYPH_MG_D1",
           "file": "images/glyphs/MG_D1.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -746,7 +883,8 @@
           "name": "IMG_GLYPH_MG_D2",
           "file": "images/glyphs/MG_D2.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -772,7 +910,8 @@
           "name": "IMG_GLYPH_MG_D3",
           "file": "images/glyphs/MG_D3.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -798,7 +937,8 @@
           "name": "IMG_GLYPH_MG_D4",
           "file": "images/glyphs/MG_D4.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -824,7 +964,8 @@
           "name": "IMG_GLYPH_MG_D5",
           "file": "images/glyphs/MG_D5.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -850,7 +991,8 @@
           "name": "IMG_GLYPH_MG_D6",
           "file": "images/glyphs/MG_D6.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -876,7 +1018,8 @@
           "name": "IMG_GLYPH_MG_D7",
           "file": "images/glyphs/MG_D7.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -902,7 +1045,8 @@
           "name": "IMG_GLYPH_MG_D8",
           "file": "images/glyphs/MG_D8.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -928,7 +1072,8 @@
           "name": "IMG_GLYPH_MG_D9",
           "file": "images/glyphs/MG_D9.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -954,7 +1099,8 @@
           "name": "IMG_GLYPH_MG_SLASH",
           "file": "images/glyphs/MG_SLASH.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -986,6 +1132,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MR_A",
+          "file": "images/round/glyphs/MR_A.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_A",
           "file": "images/small/glyphs/MR_A.png",
           "targetPlatforms": [
             "basalt"
@@ -1007,6 +1161,14 @@
           "file": "images/glyphs/MR_D.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_D",
+          "file": "images/round/glyphs/MR_D.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1038,6 +1200,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MR_E",
+          "file": "images/round/glyphs/MR_E.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_E",
           "file": "images/small/glyphs/MR_E.png",
           "targetPlatforms": [
             "basalt"
@@ -1059,6 +1229,14 @@
           "file": "images/glyphs/MR_F.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_F",
+          "file": "images/round/glyphs/MR_F.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1090,6 +1268,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MR_H",
+          "file": "images/round/glyphs/MR_H.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_H",
           "file": "images/small/glyphs/MR_H.png",
           "targetPlatforms": [
             "basalt"
@@ -1111,6 +1297,14 @@
           "file": "images/glyphs/MR_I.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_I",
+          "file": "images/round/glyphs/MR_I.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1142,6 +1336,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MR_M",
+          "file": "images/round/glyphs/MR_M.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_M",
           "file": "images/small/glyphs/MR_M.png",
           "targetPlatforms": [
             "basalt"
@@ -1163,6 +1365,14 @@
           "file": "images/glyphs/MR_N.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_N",
+          "file": "images/round/glyphs/MR_N.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1194,6 +1404,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MR_O",
+          "file": "images/round/glyphs/MR_O.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_O",
           "file": "images/small/glyphs/MR_O.png",
           "targetPlatforms": [
             "basalt"
@@ -1215,6 +1433,14 @@
           "file": "images/glyphs/MR_R.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_R",
+          "file": "images/round/glyphs/MR_R.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1246,6 +1472,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MR_S",
+          "file": "images/round/glyphs/MR_S.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_S",
           "file": "images/small/glyphs/MR_S.png",
           "targetPlatforms": [
             "basalt"
@@ -1267,6 +1501,14 @@
           "file": "images/glyphs/MR_T.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_T",
+          "file": "images/round/glyphs/MR_T.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1298,6 +1540,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MR_U",
+          "file": "images/round/glyphs/MR_U.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_U",
           "file": "images/small/glyphs/MR_U.png",
           "targetPlatforms": [
             "basalt"
@@ -1319,6 +1569,14 @@
           "file": "images/glyphs/MR_W.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MR_W",
+          "file": "images/round/glyphs/MR_W.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1350,6 +1608,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_COLON",
+          "file": "images/round/glyphs/MW_COLON.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_COLON",
           "file": "images/small/glyphs/MW_COLON.png",
           "targetPlatforms": [
             "basalt",
@@ -1364,6 +1630,14 @@
           "file": "images/glyphs/MW_D0.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D0",
+          "file": "images/round/glyphs/MW_D0.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1388,6 +1662,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_D1",
+          "file": "images/round/glyphs/MW_D1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D1",
           "file": "images/small/glyphs/MW_D1.png",
           "targetPlatforms": [
             "basalt",
@@ -1402,6 +1684,14 @@
           "file": "images/glyphs/MW_D2.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D2",
+          "file": "images/round/glyphs/MW_D2.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1426,6 +1716,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_D3",
+          "file": "images/round/glyphs/MW_D3.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D3",
           "file": "images/small/glyphs/MW_D3.png",
           "targetPlatforms": [
             "basalt",
@@ -1440,6 +1738,14 @@
           "file": "images/glyphs/MW_D4.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D4",
+          "file": "images/round/glyphs/MW_D4.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1464,6 +1770,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_D5",
+          "file": "images/round/glyphs/MW_D5.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D5",
           "file": "images/small/glyphs/MW_D5.png",
           "targetPlatforms": [
             "basalt",
@@ -1478,6 +1792,14 @@
           "file": "images/glyphs/MW_D6.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D6",
+          "file": "images/round/glyphs/MW_D6.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1502,6 +1824,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_D7",
+          "file": "images/round/glyphs/MW_D7.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D7",
           "file": "images/small/glyphs/MW_D7.png",
           "targetPlatforms": [
             "basalt",
@@ -1516,6 +1846,14 @@
           "file": "images/glyphs/MW_D8.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D8",
+          "file": "images/round/glyphs/MW_D8.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1540,6 +1878,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_D9",
+          "file": "images/round/glyphs/MW_D9.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_D9",
           "file": "images/small/glyphs/MW_D9.png",
           "targetPlatforms": [
             "basalt",
@@ -1554,6 +1900,14 @@
           "file": "images/glyphs/MW_DOT.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_DOT",
+          "file": "images/round/glyphs/MW_DOT.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1578,6 +1932,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_I",
+          "file": "images/round/glyphs/MW_I.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_I",
           "file": "images/small/glyphs/MW_I.png",
           "targetPlatforms": [
             "basalt",
@@ -1592,6 +1954,14 @@
           "file": "images/glyphs/MW_M.png",
           "targetPlatforms": [
             "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_M",
+          "file": "images/round/glyphs/MW_M.png",
+          "targetPlatforms": [
+            "gabbro"
           ]
         },
         {
@@ -1616,6 +1986,14 @@
         {
           "type": "bitmap",
           "name": "IMG_GLYPH_MW_K",
+          "file": "images/round/glyphs/MW_K.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_GLYPH_MW_K",
           "file": "images/small/glyphs/MW_K.png",
           "targetPlatforms": [
             "basalt",
@@ -1629,7 +2007,8 @@
           "name": "IMG_GLYPH_SY_D0",
           "file": "images/glyphs/SY_D0.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1655,7 +2034,8 @@
           "name": "IMG_GLYPH_SY_D1",
           "file": "images/glyphs/SY_D1.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1681,7 +2061,8 @@
           "name": "IMG_GLYPH_SY_D2",
           "file": "images/glyphs/SY_D2.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1707,7 +2088,8 @@
           "name": "IMG_GLYPH_SY_D3",
           "file": "images/glyphs/SY_D3.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1733,7 +2115,8 @@
           "name": "IMG_GLYPH_SY_D4",
           "file": "images/glyphs/SY_D4.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1759,7 +2142,8 @@
           "name": "IMG_GLYPH_SY_D5",
           "file": "images/glyphs/SY_D5.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1785,7 +2169,8 @@
           "name": "IMG_GLYPH_SY_D6",
           "file": "images/glyphs/SY_D6.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1811,7 +2196,8 @@
           "name": "IMG_GLYPH_SY_D7",
           "file": "images/glyphs/SY_D7.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1837,7 +2223,8 @@
           "name": "IMG_GLYPH_SY_D8",
           "file": "images/glyphs/SY_D8.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1863,7 +2250,8 @@
           "name": "IMG_GLYPH_SY_D9",
           "file": "images/glyphs/SY_D9.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1889,7 +2277,8 @@
           "name": "IMG_GLYPH_SY_DASH",
           "file": "images/glyphs/SY_DASH.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1915,7 +2304,8 @@
           "name": "IMG_GLYPH_SY_DEG",
           "file": "images/glyphs/SY_DEG.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1941,7 +2331,8 @@
           "name": "IMG_GLYPH_SY_F",
           "file": "images/glyphs/SY_F.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
@@ -1967,7 +2358,8 @@
           "name": "IMG_GLYPH_SY_C",
           "file": "images/glyphs/SY_C.png",
           "targetPlatforms": [
-            "emery"
+            "emery",
+            "gabbro"
           ]
         },
         {
